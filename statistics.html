@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Task Statistics</title>
+  <link rel="stylesheet" href="style.css" />
+  <style>
+    .stats-page {
+      --primary: #1d5c48;
+      --primary-hover: #154536;
+      --badge-bg: #e8f3ef;
+    }
+
+    .stats-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .stats-header h2 {
+      margin-bottom: 0;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 14px;
+      margin-top: 8px;
+    }
+
+    .stat-box {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 16px;
+      background: #fafcfb;
+    }
+
+    .stat-label {
+      font-size: 0.85rem;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .stat-value {
+      font-size: 1.6rem;
+      font-weight: 700;
+      color: var(--primary);
+      margin-top: 6px;
+    }
+
+    .category-stats-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    .category-stat-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px 14px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: #ffffff;
+      font-weight: 600;
+    }
+
+    .footer-note {
+      font-size: 0.9rem;
+      color: var(--muted);
+      text-align: center;
+    }
+  </style>
+</head>
+<body class="stats-page">
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <h1 class="brand">Task Manager</h1>
+      <nav>
+        <a href="index.html" class="nav-link">Back to Tasks</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container main-content">
+    <section class="card">
+      <div class="stats-header">
+        <h2>Statistics Overview</h2>
+        <button type="button" id="refresh-btn" class="btn btn-primary">
+          Refresh Statistics
+        </button>
+      </div>
+
+      <div id="status-message" class="status-message" role="status"></div>
+
+      <div class="stats-grid">
+        <div class="stat-box">
+          <div class="stat-label">Total Tasks</div>
+          <div id="total-tasks" class="stat-value">0</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">Completed Tasks</div>
+          <div id="completed-tasks" class="stat-value">0</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">Incomplete Tasks</div>
+          <div id="incomplete-tasks" class="stat-value">0</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">Completion Rate</div>
+          <div id="completion-rate" class="stat-value">0%</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Tasks by Category</h2>
+      <ul id="category-stats-list" class="category-stats-list"></ul>
+    </section>
+
+    <p class="footer-note">Implemented by student 79791</p>
+  </main>
+
+  <script>
+    const totalEl = document.getElementById("total-tasks");
+    const completedEl = document.getElementById("completed-tasks");
+    const incompleteEl = document.getElementById("incomplete-tasks");
+    const rateEl = document.getElementById("completion-rate");
+    const categoryListEl = document.getElementById("category-stats-list");
+    const refreshBtn = document.getElementById("refresh-btn");
+    const statusEl = document.getElementById("status-message");
+
+    function setStatus(message, isError = false) {
+      statusEl.textContent = message;
+      statusEl.classList.toggle("error", isError);
+    }
+
+    async function loadConfig() {
+      const response = await fetch("./config.json", { cache: "no-store" });
+      if (!response.ok) {
+        throw new Error("Failed to load config.json");
+      }
+      const config = await response.json();
+      if (!config.supabaseUrl || !config.supabaseKey) {
+        throw new Error("config.json is missing supabaseUrl or supabaseKey");
+      }
+      return {
+        url: config.supabaseUrl.replace(/\/+$/, ""),
+        key: config.supabaseKey,
+      };
+    }
+
+    async function fetchTable(baseUrl, apiKey, tableName) {
+      const response = await fetch(`${baseUrl}/rest/v1/${tableName}?select=*`, {
+        headers: {
+          apikey: apiKey,
+          Authorization: `Bearer ${apiKey}`,
+        },
+      });
+      if (!response.ok) {
+        const errText = await response.text();
+        throw new Error(`Failed to fetch ${tableName} (${response.status}): ${errText}`);
+      }
+      return response.json();
+    }
+
+    function renderStatistics(tasks, categories) {
+      const total = tasks.length;
+      const completed = tasks.filter((t) => Boolean(t.completed)).length;
+      const incomplete = total - completed;
+      const percentage = total > 0 ? Math.round((completed / total) * 100) : 0;
+
+      totalEl.textContent = total;
+      completedEl.textContent = completed;
+      incompleteEl.textContent = incomplete;
+      rateEl.textContent = `${percentage}%`;
+
+      const countsByCategory = new Map();
+      for (const cat of categories) {
+        countsByCategory.set(Number(cat.id), { name: cat.name, count: 0 });
+      }
+
+      let uncategorizedCount = 0;
+      for (const task of tasks) {
+        const catId = task.category_id != null ? Number(task.category_id) : null;
+        if (catId !== null && countsByCategory.has(catId)) {
+          countsByCategory.get(catId).count += 1;
+        } else {
+          uncategorizedCount += 1;
+        }
+      }
+
+      categoryListEl.innerHTML = "";
+      for (const item of countsByCategory.values()) {
+        const li = document.createElement("li");
+        li.className = "category-stat-row";
+
+        const nameSpan = document.createElement("span");
+        nameSpan.textContent = item.name;
+
+        const countSpan = document.createElement("span");
+        countSpan.className = "badge";
+        countSpan.textContent = `${item.count} ${item.count === 1 ? "task" : "tasks"}`;
+
+        li.appendChild(nameSpan);
+        li.appendChild(countSpan);
+        categoryListEl.appendChild(li);
+      }
+
+      if (uncategorizedCount > 0) {
+        const li = document.createElement("li");
+        li.className = "category-stat-row";
+
+        const nameSpan = document.createElement("span");
+        nameSpan.textContent = "Uncategorized";
+
+        const countSpan = document.createElement("span");
+        countSpan.className = "badge";
+        countSpan.textContent = `${uncategorizedCount} ${uncategorizedCount === 1 ? "task" : "tasks"}`;
+
+        li.appendChild(nameSpan);
+        li.appendChild(countSpan);
+        categoryListEl.appendChild(li);
+      }
+
+      if (categoryListEl.children.length === 0) {
+        categoryListEl.innerHTML = `<li class="status-message">No categories found.</li>`;
+      }
+    }
+
+    async function loadStatistics() {
+      refreshBtn.disabled = true;
+      setStatus("Loading statistics...");
+      try {
+        const { url, key } = await loadConfig();
+        const [tasks, categories] = await Promise.all([
+          fetchTable(url, key, "tasks"),
+          fetchTable(url, key, "categories"),
+        ]);
+        renderStatistics(tasks || [], categories || []);
+        setStatus("");
+      } catch (err) {
+        setStatus(err.message, true);
+      } finally {
+        refreshBtn.disabled = false;
+      }
+    }
+
+    refreshBtn.addEventListener("click", loadStatistics);
+    loadStatistics();
+  </script>
+</body>
+</html>
