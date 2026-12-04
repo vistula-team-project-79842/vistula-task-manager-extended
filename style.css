@@ -80,6 +80,50 @@ button.secondary {
   margin-top: 16px;
 }
 
+.row {
+  display: flex;
+  gap: 8px;
+}
+
+.row button {
+  flex-shrink: 0;
+}
+
+.filters {
+  margin-bottom: 16px;
+}
+
+.filters div {
+  flex: 1;
+}
+
+#category-form {
+  margin-top: 16px;
+}
+
+#category-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 10px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+#category-list li,
+.category {
+  padding: 1px 10px;
+  background: #dcebe4;
+  color: #1d5c48;
+  border-radius: 12px;
+  font-size: 0.9rem;
+}
+
+.category {
+  display: inline-block;
+  margin-left: 8px;
+}
+
 #message {
   min-height: 1.5em;
   color: #b3261e;

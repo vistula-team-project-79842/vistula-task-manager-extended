@@ -21,13 +21,42 @@
       <label for="description">Description (optional)</label>
       <textarea id="description" rows="2"></textarea>
 
+      <label for="category">Category</label>
+      <select id="category" required></select>
+
       <div class="buttons">
         <button id="save-button" type="submit">Add task</button>
         <button id="cancel-button" type="button" class="secondary" hidden>Cancel</button>
       </div>
     </form>
 
+    <form id="category-form" class="card">
+      <h2>Categories</h2>
+      <ul id="category-list"></ul>
+
+      <label for="category-name">New category</label>
+      <div class="row">
+        <input id="category-name" required>
+        <button type="submit">Add category</button>
+      </div>
+    </form>
+
     <p id="message" role="alert"></p>
+
+    <div class="row filters">
+      <div>
+        <label for="category-filter">Filter by category</label>
+        <select id="category-filter"></select>
+      </div>
+      <div>
+        <label for="status-filter">Filter by status</label>
+        <select id="status-filter">
+          <option value="">All tasks</option>
+          <option value="false">Incomplete</option>
+          <option value="true">Completed</option>
+        </select>
+      </div>
+    </div>
 
     <ul id="task-list"></ul>
   </main>
