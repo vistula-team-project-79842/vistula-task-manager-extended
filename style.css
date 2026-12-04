@@ -1,0 +1,116 @@
+* {
+  box-sizing: border-box;
+}
+
+[hidden] {
+  display: none;
+}
+
+body {
+  margin: 0;
+  background: #f3f5f4;
+  color: #1f2925;
+  font-family: system-ui, sans-serif;
+  line-height: 1.5;
+}
+
+header {
+  padding: 20px 16px;
+  background: #1d5c48;
+  color: white;
+  text-align: center;
+}
+
+h1,
+h2 {
+  margin: 0;
+}
+
+h2 {
+  font-size: 1.2rem;
+}
+
+main {
+  max-width: 700px;
+  margin: 0 auto;
+  padding: 24px 16px;
+}
+
+.card {
+  padding: 16px;
+  background: white;
+  border: 1px solid #d5ddd9;
+  border-radius: 8px;
+}
+
+label {
+  display: block;
+  margin: 12px 0 4px;
+  font-weight: 600;
+}
+
+input:not([type="checkbox"]),
+textarea,
+select {
+  width: 100%;
+  padding: 8px;
+  border: 1px solid #98a59f;
+  border-radius: 6px;
+  font: inherit;
+}
+
+button {
+  padding: 8px 14px;
+  background: #1d5c48;
+  color: white;
+  border: 1px solid #1d5c48;
+  border-radius: 6px;
+  font: inherit;
+  cursor: pointer;
+}
+
+button.secondary {
+  background: white;
+  color: #1d5c48;
+}
+
+.buttons {
+  display: flex;
+  gap: 8px;
+  margin-top: 16px;
+}
+
+#message {
+  min-height: 1.5em;
+  color: #b3261e;
+}
+
+#task-list {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.task {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.task-text {
+  flex: 1 1 200px;
+  overflow-wrap: anywhere;
+}
+
+.task-text p {
+  margin: 0;
+  color: #54615b;
+}
+
+.completed strong {
+  color: #54615b;
+  text-decoration: line-through;
+}
