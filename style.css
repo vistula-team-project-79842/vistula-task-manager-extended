@@ -158,3 +158,26 @@ button.secondary {
   color: #54615b;
   text-decoration: line-through;
 }
+
+header a {
+  color: white;
+}
+
+/* Statistics page */
+.stats-page {
+  --border: #d5ddd9;
+  --muted: #54615b;
+}
+
+.stats-page .main-content {
+  display: grid;
+  gap: 16px;
+}
+
+.category-stats-list {
+  padding: 0;
+}
+
+.status-message.error {
+  color: #b3261e;
+}
