@@ -12,6 +12,8 @@ const categoryNameInput = document.getElementById("category-name");
 const categoryList = document.getElementById("category-list");
 const categoryFilter = document.getElementById("category-filter");
 const statusFilter = document.getElementById("status-filter");
+const searchInput = document.getElementById("search");
+let searchTimer;
 
 let config;
 let editingId = null; // id of the task being edited, null when adding a new one
@@ -69,6 +71,8 @@ async function loadTasks() {
   let path = "tasks?select=*,categories(name)&order=id";
   if (categoryFilter.value) path += `&category_id=eq.${categoryFilter.value}`;
   if (statusFilter.value) path += `&completed=eq.${statusFilter.value}`;
+  const search = searchInput.value.trim();
+  if (search) path += `&title=ilike.*${encodeURIComponent(search)}*`;
 
   const tasks = await api(path);
   taskList.replaceChildren(...tasks.map(createTaskItem));
@@ -177,6 +181,10 @@ categoryForm.addEventListener("submit", (event) => {
 
 categoryFilter.addEventListener("change", () => run(loadTasks));
 statusFilter.addEventListener("change", () => run(loadTasks));
+searchInput.addEventListener("input", () => {
+  clearTimeout(searchTimer);
+  searchTimer = setTimeout(() => run(loadTasks), 300);
+});
 
 run(async () => {
   const response = await fetch("config.json");

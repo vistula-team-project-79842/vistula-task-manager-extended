@@ -45,6 +45,7 @@ Every request needs the `apikey` header with the public key from [config.json](c
 | GET | `/tasks?select=*,categories(name)` | Get tasks with category names |
 | GET | `/tasks?category_id=eq.1` | Get tasks from one category |
 | GET | `/tasks?completed=eq.false` | Get incomplete tasks |
+| GET | `/tasks?title=ilike.*exam*` | Search tasks by title |
 | PATCH | `/tasks?id=eq.1` | Update a task, body: `{"category_id": 2}` |
 
 ## Pull Requests
